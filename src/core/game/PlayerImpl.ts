@@ -73,6 +73,7 @@ export class PlayerImpl implements Player {
   public _pseudo_random: PseudoRandom;
 
   private _gold: bigint;
+  private _oil: number = 0;
   private _troops: bigint;
 
   markedTraitorTick = -1;
@@ -162,6 +163,7 @@ export class PlayerImpl implements Player {
       isDisconnected: this.isDisconnected(),
       tilesOwned: this.numTilesOwned(),
       gold: this._gold,
+      oil: this._oil,
       troops: this.troops(),
       allies: this.alliances().map((a) => a.other(this).smallID()),
       embargoes: new Set([...this.embargoes.keys()].map((p) => p.toString())),
@@ -978,6 +980,18 @@ export class PlayerImpl implements Player {
   gold(): Gold {
     return this._gold;
   }
+  oil(): number {
+    return this._oil;
+  }
+  addOil(toAdd: number): void {
+    this._oil += Math.max(0, Math.floor(toAdd));
+  }
+  removeOil(toRemove: number): number {
+    const remove = Math.max(0, Math.floor(toRemove));
+    const actual = Math.min(this._oil, remove);
+    this._oil -= actual;
+    return actual;
+  }
 
   addGold(toAdd: Gold, tile?: TileRef): void {
     this._gold += toAdd;
@@ -1040,6 +1054,7 @@ export class PlayerImpl implements Player {
     }
 
     const cost = this.mg.unitInfo(type).cost(this.mg, this);
+    const oilCost = this.mg.unitInfo(type).oilCost?.(this.mg, this) ?? 0;
     const b = new UnitImpl(
       type,
       this.mg,
@@ -1051,6 +1066,7 @@ export class PlayerImpl implements Player {
     this._units.push(b);
     this.recordUnitConstructed(type);
     this.removeGold(cost);
+    this.removeOil(oilCost);
     this.removeTroops("troops" in params ? (params.troops ?? 0) : 0);
     this.mg.addUpdate(b.toUpdate());
     this.mg.addUnit(b);
@@ -1092,7 +1108,11 @@ export class PlayerImpl implements Player {
       return false;
     }
     const cost = knownCost ?? this.mg.unitInfo(unitType).cost(this.mg, this);
+    const oilCost = this.mg.unitInfo(unitType).oilCost?.(this.mg, this) ?? 0;
     if (this._gold < cost) {
+      return false;
+    }
+    if (this._oil < oilCost) {
       return false;
     }
     if (unitType !== UnitType.MIRVWarhead && !this.isAlive()) {

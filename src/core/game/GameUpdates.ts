@@ -186,6 +186,7 @@ export interface PlayerUpdate {
   isDisconnected?: boolean;
   tilesOwned?: number;
   gold?: Gold;
+  oil?: number;
   troops?: number;
   allies?: number[];
   embargoes?: Set<PlayerID>;

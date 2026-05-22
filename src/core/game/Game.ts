@@ -313,6 +313,7 @@ export interface PublicGameModifiers {
 
 export interface UnitInfo {
   cost: (game: Game, player: Player) => Gold;
+  oilCost?: (game: Game, player: Player) => number;
   maxHealth?: number;
   damage?: number;
   constructionDuration?: number;
@@ -722,6 +723,9 @@ export interface Player {
 
   // Resources & Troops
   gold(): Gold;
+  oil(): number;
+  addOil(toAdd: number): void;
+  removeOil(toRemove: number): number;
   addGold(toAdd: Gold, tile?: TileRef): void;
   removeGold(toRemove: Gold): Gold;
   troops(): number;

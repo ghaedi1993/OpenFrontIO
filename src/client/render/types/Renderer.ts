@@ -56,6 +56,7 @@ export interface PlayerState {
   isDisconnected: boolean;
   tilesOwned: number;
   gold: number;
+  oil?: number;
   troops: number;
   isTraitor: boolean;
   traitorRemainingTicks: number;

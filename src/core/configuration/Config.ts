@@ -293,6 +293,7 @@ export class Config {
             UnitType.Warship,
           ),
           maxHealth: 1000,
+          oilCost: () => this.unitOilCost(UnitType.Warship),
         };
         break;
       case UnitType.Shell:
@@ -321,11 +322,13 @@ export class Config {
       case UnitType.AtomBomb:
         info = {
           cost: this.costWrapper(() => 750_000, UnitType.AtomBomb),
+          oilCost: () => this.unitOilCost(UnitType.AtomBomb),
         };
         break;
       case UnitType.HydrogenBomb:
         info = {
           cost: this.costWrapper(() => 5_000_000, UnitType.HydrogenBomb),
+          oilCost: () => this.unitOilCost(UnitType.HydrogenBomb),
         };
         break;
       case UnitType.MIRV:
@@ -339,6 +342,7 @@ export class Config {
             }
             return 25_000_000n + game.stats().numMirvsLaunched() * 15_000_000n;
           },
+          oilCost: () => this.unitOilCost(UnitType.MIRV),
         };
         break;
       case UnitType.MIRVWarhead:
@@ -828,6 +832,25 @@ export class Config {
       baseRate = 100n;
     }
     return BigInt(Math.floor(Number(baseRate) * multiplier));
+  }
+
+  oilPerFieldPerTick(): number {
+    return 1;
+  }
+
+  unitOilCost(type: UnitType): number {
+    switch (type) {
+      case UnitType.Warship:
+        return 50;
+      case UnitType.AtomBomb:
+        return 80;
+      case UnitType.HydrogenBomb:
+        return 250;
+      case UnitType.MIRV:
+        return 600;
+      default:
+        return 0;
+    }
   }
 
   nukeMagnitudes(unitType: UnitType): NukeMagnitude {

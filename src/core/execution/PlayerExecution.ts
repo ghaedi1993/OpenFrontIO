@@ -5,6 +5,7 @@ import {
   Game,
   Player,
   Structures,
+  TerrainType,
   UnitType,
 } from "../game/Game";
 import { TileRef } from "../game/GameMap";
@@ -20,6 +21,7 @@ const traversalStates = new WeakMap<Game, ClusterTraversalState>();
 
 export class PlayerExecution implements Execution {
   private readonly ticksPerClusterCalc = 20;
+  private readonly ticksPerOilCalc = 20;
 
   private config: Config;
   private lastCalc = 0;
@@ -77,6 +79,14 @@ export class PlayerExecution implements Execution {
     this.player.addTroops(troopInc);
     const goldFromWorkers = this.config.goldAdditionRate(this.player);
     this.player.addGold(goldFromWorkers);
+    if (ticks % this.ticksPerOilCalc === 0) {
+      const oilFields = this.countOwnedOilFields();
+      if (oilFields > 0) {
+        this.player.addOil(
+          oilFields * this.config.oilPerFieldPerTick() * this.ticksPerOilCalc,
+        );
+      }
+    }
 
     // Record stats
     this.mg.stats().goldWork(this.player, goldFromWorkers);
@@ -111,6 +121,17 @@ export class PlayerExecution implements Execution {
         }
       }
     }
+  }
+
+  private countOwnedOilFields(): number {
+    let count = 0;
+    for (const tile of this.player.tiles()) {
+      if (this.mg.terrainType(tile) !== TerrainType.Plains) continue;
+      if ((tile + 17 * this.player.smallID()) % 257 === 0) {
+        count++;
+      }
+    }
+    return count;
   }
 
   private removeClusters() {
